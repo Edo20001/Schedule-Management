@@ -297,6 +297,8 @@ select.sel,input.search{font:inherit;font-size:14px;padding:7px 10px;border-radi
 html{color-scheme:dark}
 body{margin:0}
 [hidden]{display:none!important}
+.clock{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 4px}
+.clock b{color:var(--ink);font-weight:500}
 </style>
 </head>
 <body>
@@ -306,7 +308,7 @@ body{margin:0}
     <nav id="nav" aria-label="Navigasi utama"></nav>
   </aside>
   <div class="colm">
-    <div class="topbar"><div class="sched" id="sched"></div><div id="status"></div></div>
+    <div class="topbar"><div class="sched" id="sched"></div><div class="clock" id="clock" role="timer" aria-label="Jam sekarang"></div><div id="status"></div></div>
     <main class="main"><div id="view"></div></main>
   </div>
 </div>
@@ -439,7 +441,7 @@ function statusHTML(){
     if(Store.slow)return d('warn','Belum terhubung penuh');
     return d('good','Tersimpan di akun, privat');
   }
-  return d('warn','Mode lokal, hanya di browser ini');
+  return '';
 }
 function head(eyebrow,title,actions){return '<header class="page-head"><div><p class="eyebrow">'+eyebrow+'</p><h1>'+title+'</h1></div><div class="head-actions">'+(actions||'')+'</div></header>'}
 const loading=(e,t)=>head(e,t)+'<div class="panel muted">Memuat data…</div>';
@@ -924,6 +926,10 @@ document.addEventListener('keydown',e=>{
   }
 });
 setInterval(()=>{if(!document.hidden)renderChrome()},60000);
+function tickClock(){const n=new Date(),c=$('#clock');if(c)c.innerHTML='<b>'+pad(n.getHours())+':'+pad(n.getMinutes())+'</b>:'+pad(n.getSeconds())}
+tickClock();
+setInterval(()=>{if(!document.hidden)tickClock()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickClock()});
 const h0=location.hash.replace('#','');if(VIEWS[h0])S.view=h0;
 render();
 init();
