@@ -665,7 +665,7 @@ function renderMoney(){
 }
 
 /* ---------- jadwal ---------- */
-const KINDS=['Kerja','Rapat','Produksi','Pribadi','Lainnya'];
+const KINDS=['Kerja','Rapat','Produksi','Pribadi','Kuliah','Ujian','Lainnya'];
 function eventForm(e,defaults){
   const isNew=!e;
   const v=e||Object.assign({title:'',date:today(),start:'',end:'',kind:'Kerja',note:''},defaults||{});
@@ -930,6 +930,53 @@ function tickClock(){const n=new Date(),c=$('#clock');if(c)c.innerHTML='<b>'+pad
 tickClock();
 setInterval(()=>{if(!document.hidden)tickClock()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickClock()});
+/* ---------- jadwal kuliah dan ujian Desember 2026 ---------- */
+const AJ='Amelia Agustina, S.Ds., M.Med.Kom.',BB='Bonifacia Bulan Aruming Tyas, S.Ds, M.A.';
+const KULIAH=[
+  {k:'VC547',n:'Pendidikan Kewarganegaraan',sks:2,kl:'X',dsn:'Dr. Drs. Aloysius Jondar, MSi.',d:1,s:'08:00',e:'09:40',r:'U-401'},
+  {k:'VC546',n:'Perilaku Konsumen',sks:2,kl:'X',dsn:AJ,d:1,s:'10:30',e:'12:10',r:'N-204'},
+  {k:'VC545',n:'Inovasi Design Nusantara',sks:3,kl:'X',dsn:BB,d:1,s:'13:00',e:'15:30',r:'N-201'},
+  {k:'VC544',n:'Packaging Design',sks:3,kl:'X',dsn:'Dr. Dra. Sufiana, M.Sn.',d:2,s:'08:00',e:'10:30',r:'E-502'},
+  {k:'CP501',n:'Sinematografi',sks:3,kl:'X',dsn:'Farah Fauziah, S.Hub.Int., M.A.',d:2,s:'13:00',e:'15:30',r:'E-305'},
+  {k:'VC024',n:'Agama Kristen',sks:2,kl:'X',dsn:'Agus Djaja Gunawan, MSc, MMin.',d:3,s:'08:00',e:'09:40',r:'N-203'},
+  {k:'VC004',n:'ECC Level 4',sks:0,kl:'A',dsn:'Dr. Jenny Ngo, M.Sc.Ed.',d:3,s:'10:30',e:'',r:'B-301',akhir:'2026-12-16'},
+  {k:'VC548',n:'Pemasaran Terpadu',sks:3,kl:'X',dsn:AJ,d:4,s:'08:00',e:'10:30',r:'N-302'},
+  {k:'VC549',n:'Umkm Branding',sks:3,kl:'X',dsn:BB,d:4,s:'10:30',e:'13:00',r:'N-201'}
+];
+const UJIAN=[
+  ['2026-12-14','VC547','Pendidikan Kewarganegaraan','08:00','09:40','E-301'],
+  ['2026-12-14','VC546','Perilaku Konsumen','10:30','12:10','E-301'],
+  ['2026-12-14','VC545','Inovasi Design Nusantara','13:00','15:30','N-201'],
+  ['2026-12-15','VC544','Packaging Design','08:00','10:30','E-305'],
+  ['2026-12-15','CP501','Sinematografi','13:00','15:30','N-110'],
+  ['2026-12-16','VC024','Agama Kristen','08:00','09:40','E-301'],
+  ['2026-12-17','VC548','Pemasaran Terpadu','08:00','10:30','E-305'],
+  ['2026-12-17','VC549','Umkm Branding','10:30','13:00','E-301']
+];
+function jadwalKuliah(){
+  const out=[],mulai=parse('2026-12-03'),akhirKuliah='2026-12-11';
+  for(let d=new Date(mulai);ymd(d)<='2026-12-31';d=addDays(d,1)){
+    const k=ymd(d),wd=d.getDay();
+    KULIAH.forEach(c=>{
+      if(c.d!==wd||k>(c.akhir||akhirKuliah))return;
+      out.push({id:'kuliah-'+c.k+'-'+k,title:c.n+' ('+c.r+')',date:k,start:c.s,end:c.e,kind:'Kuliah',
+        note:c.k+' · '+c.sks+' SKS · Kelas '+c.kl+' · '+c.dsn+' · Ruang '+c.r});
+    });
+  }
+  UJIAN.forEach(u=>out.push({id:'ujian-'+u[1]+'-'+u[0],title:'Ujian '+u[2]+' ('+u[5]+')',date:u[0],start:u[3],end:u[4],kind:'Ujian',
+    note:u[1]+' · Kelas X · Ruang '+u[5]}));
+  return out;
+}
+async function importKuliah(){
+  let done=false;try{done=localStorage.getItem('schedule:kuliah-v1')==='1'}catch(e){}
+  if(done)return;
+  const have=new Set(Store.data.events.map(e=>e.id));
+  for(const ev of jadwalKuliah()){if(!have.has(ev.id))await put('events',Object.assign({createdAt:Date.now()},ev))}
+  try{localStorage.setItem('schedule:kuliah-v1','1')}catch(e){}
+  toast('Jadwal kuliah dan ujian Desember ditambahkan.');
+}
+const kuliahTimer=setInterval(()=>{if(ready()){clearInterval(kuliahTimer);importKuliah()}},300);
+
 const h0=location.hash.replace('#','');if(VIEWS[h0])S.view=h0;
 render();
 init();
