@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pangkalan</title>
+<title>Schedule Management</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap">
 <style>
 /* Tata letak: rel ikon bulat di kiri, pil jadwal di atas, kartu bertakik dengan tombol panah, dok aksi cepat di kanan bawah. Satu dunia gelap dengan satu aksen oranye. */
@@ -773,7 +773,7 @@ function renderHome(){
     +statH(late,'r',dueToday+' hari ini','Terlambat',dueToday+' tugas jatuh tempo hari ini')+'</div></div>';
   const quick='<div class="chips only-narrow" style="margin:-8px 0 22px"><button class="chip" data-act="new-event" data-date="'+ts+'">+ Agenda</button><button class="chip" data-act="new-money">+ Transaksi</button><button class="chip" data-act="new-brief">+ Brief</button></div>';
   let top='';
-  if(total===0)top='<section class="welcome panel"><h2 style="font-size:18px">Semua urusan di satu tempat</h2><p>Pangkalan menyimpan pekerjaan, brief, keuangan, dan jadwal Anda. Data tersimpan privat di akun Anda. Isi contoh data untuk melihat tampilannya, lalu hapus semuanya dengan satu klik.</p><div class="row"><button class="btn primary" data-act="seed">Isi contoh data</button><button class="btn" data-act="new-task">Mulai dengan tugas pertama</button></div></section>';
+  if(total===0)top='<section class="welcome panel"><h2 style="font-size:18px">Semua urusan di satu tempat</h2><p>Schedule Management menyimpan pekerjaan, brief, keuangan, dan jadwal Anda. Data tersimpan di browser ini. Isi contoh data untuk melihat tampilannya, lalu hapus semuanya dengan satu klik.</p><div class="row"><button class="btn primary" data-act="seed">Isi contoh data</button><button class="btn" data-act="new-task">Mulai dengan tugas pertama</button></div></section>';
   else if(nEx>0)top='<div class="exbar"><span>Sebagian data di sini adalah contoh.</span><button class="btn sm" data-act="clear-seed">Hapus semua contoh</button></div>';
   const bAll=D.briefs.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   const bl=bAll.filter(b=>S.hbf==='semua'||b.status===S.hbf);

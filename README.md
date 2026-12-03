@@ -1,4 +1,4 @@
-# Pangkalan
+# Schedule Management
 
 Ruang kerja pribadi untuk pekerjaan, brief, keuangan, dan jadwal. Satu file HTML tanpa dependensi build.
 
