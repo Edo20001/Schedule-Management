@@ -299,6 +299,57 @@ body{margin:0}
 [hidden]{display:none!important}
 .clock{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 4px}
 .clock b{color:var(--ink);font-weight:500}
+
+/* ---- animasi ---- */
+@keyframes rise{from{opacity:0;transform:translateY(20px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+@keyframes dockin{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+:root{--ease:cubic-bezier(.2,.7,.2,1)}
+/* muat awal: pil jadwal turun, ikon rel muncul bergantian, dok naik */
+.topbar .sched{animation:drop .7s var(--ease) backwards}
+.rail .logo{animation:pop .6s var(--ease) backwards}
+.rail .rb{animation:pop .55s var(--ease) backwards}
+.rail .rb:nth-child(1){animation-delay:.10s}.rail .rb:nth-child(2){animation-delay:.16s}.rail .rb:nth-child(3){animation-delay:.22s}.rail .rb:nth-child(4){animation-delay:.28s}.rail .rb:nth-child(5){animation-delay:.34s}
+.dock{animation:dockin .7s var(--ease) .35s backwards}
+/* pindah halaman: isi naik berurutan */
+#view.enter>*{animation:rise .55s var(--ease) backwards}
+#view.enter>*:nth-child(2){animation-delay:.06s}#view.enter>*:nth-child(3){animation-delay:.12s}#view.enter>*:nth-child(4){animation-delay:.18s}
+#view.enter>*:nth-child(5){animation-delay:.24s}#view.enter>*:nth-child(6){animation-delay:.30s}#view.enter>*:nth-child(7){animation-delay:.36s}#view.enter>*:nth-child(8){animation-delay:.42s}
+#view.enter .scroller>*,#view.enter .week>*,#view.enter .board>*,#view.enter .tiles>*,#view.enter .home>*,#view.enter .stats>*{animation:rise .5s var(--ease) backwards}
+#view.enter .scroller>*:nth-child(1),#view.enter .week>*:nth-child(1),#view.enter .board>*:nth-child(1),#view.enter .tiles>*:nth-child(1),#view.enter .home>*:nth-child(1),#view.enter .stats>*:nth-child(1){animation-delay:.18s}
+#view.enter .scroller>*:nth-child(2),#view.enter .week>*:nth-child(2),#view.enter .board>*:nth-child(2),#view.enter .tiles>*:nth-child(2),#view.enter .home>*:nth-child(2),#view.enter .stats>*:nth-child(2){animation-delay:.25s}
+#view.enter .scroller>*:nth-child(3),#view.enter .week>*:nth-child(3),#view.enter .board>*:nth-child(3),#view.enter .tiles>*:nth-child(3),#view.enter .stats>*:nth-child(3){animation-delay:.32s}
+#view.enter .scroller>*:nth-child(4),#view.enter .week>*:nth-child(4){animation-delay:.39s}
+#view.enter .scroller>*:nth-child(5),#view.enter .week>*:nth-child(5){animation-delay:.46s}
+#view.enter .scroller>*:nth-child(n+6),#view.enter .week>*:nth-child(n+6){animation-delay:.53s}
+/* transisi halus untuk semua kontrol */
+.btn,.chip,.rb,.rnd,.stat-pill,.seg button,.icon-btn,.sched .go{transition:background-color .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),box-shadow .25s var(--ease),transform .3s var(--ease)}
+.nc,.task,.b-item,.slot,.day,.panel,.tile,.col,.tx,.li,.ev{transition:transform .35s var(--ease),box-shadow .35s var(--ease),background-color .25s var(--ease),border-color .25s var(--ease),filter .25s var(--ease)}
+.btn:active,.chip:active,.rnd:active,.rb:active,.stat-pill:active{transform:scale(.95)}
+@media (hover:hover){
+  .nc:hover{transform:translateY(-6px);box-shadow:0 18px 34px -14px rgba(0,0,0,.75)}
+  .nc.hot:hover{box-shadow:0 18px 40px -14px rgba(255,160,58,.45)}
+  .nc:hover .nacts .rnd:last-child{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:rotate(45deg)}
+  .nc .rnd:hover{transform:scale(1.08)}
+  .nc:hover .nacts .rnd:last-child:hover{transform:rotate(45deg) scale(1.1)}
+  .btn:hover{transform:translateY(-2px)}
+  .chip:hover{transform:translateY(-2px)}
+  .rb:hover{transform:translateY(-2px) scale(1.08)}
+  .rail .rb:hover{transform:translateX(3px) scale(1.08)}
+  .sched .go:hover{transform:rotate(45deg);background:var(--accent)}
+  .stat-pill:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+  .task:hover{transform:translateY(-3px);box-shadow:0 12px 24px -12px rgba(0,0,0,.7)}
+  .b-item:hover{transform:translateX(4px)}
+  .slot:hover{transform:translateX(3px);filter:brightness(1.2)}
+  .day:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .tx:hover,.li:hover{transform:translateX(4px)}
+  .panel:hover,.tile:hover{transform:translateY(-3px)}
+  .ev:hover{filter:brightness(1.08);transform:scaleY(1.06)}
+  .stat:hover .n{color:var(--accent)}
+}
+.stat .n{transition:color .3s var(--ease)}
+.rb[aria-current="page"]{animation:pop .4s var(--ease)}
 </style>
 </head>
 <body>
@@ -854,15 +905,21 @@ function render(){
   const a=document.activeElement;
   if(S.view==='brief'&&a&&a.closest&&(a.closest('#b-editor')||a.id==='b-q')&&$('#b-items')){$('#b-items').innerHTML=briefItems();return}
   $('#view').innerHTML=VIEWS[S.view].render();
+  if(ready()&&!S.rd){S.rd=true;enterView()}
+}
+let enterT=0;
+function enterView(){
+  const v=$('#view');v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');
+  clearTimeout(enterT);enterT=setTimeout(()=>v.classList.remove('enter'),1500);
 }
 function go(v){
   if(!VIEWS[v])v='beranda';
   flushBrief();S.view=v;
   try{if(location.hash!=='#'+v)location.hash=v}catch(e){}
-  render();
+  render();enterView();
   try{window.scrollTo(0,0)}catch(e){}
 }
-window.addEventListener('hashchange',()=>{const v=location.hash.replace('#','');if(VIEWS[v]&&v!==S.view){flushBrief();S.view=v;render()}});
+window.addEventListener('hashchange',()=>{const v=location.hash.replace('#','');if(VIEWS[v]&&v!==S.view){flushBrief();S.view=v;render();enterView()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushBrief()});
 window.addEventListener('pagehide',flushBrief);
 
