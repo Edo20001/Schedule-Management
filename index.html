@@ -467,6 +467,17 @@ body{margin:0}
 .klegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-4px 0 14px;font-size:12px;font-weight:600;color:var(--muted)}
 .klegend span{display:inline-flex;align-items:center;gap:6px}
 .klegend i{width:10px;height:10px;border-radius:50%;background:var(--kc)}
+
+.pill-btn{cursor:pointer;font-family:inherit}
+.pill-btn:hover{color:var(--ink);border-color:var(--muted)}
+.gate{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 20px 20px}
+.gate[hidden]{display:none}
+.gate-card{width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:center}
+.gate-card img{align-self:center;border-radius:14px}
+.gate-card h1{font-family:var(--display,inherit);font-size:22px;margin:6px 0 0}
+.gate-card p{margin:0 0 6px;color:var(--muted);font-size:14px;line-height:1.55}
+.gate-card .gate-err{color:var(--bad);background:var(--bad-soft);border-radius:12px;padding:10px 12px}
+.gate-card .btn{justify-content:center}
 </style>
 </head>
 <body>
@@ -590,11 +601,115 @@ function cloudInit(db,id){
     },err=>{Store.error=err&&err.code||'error';Store.loaded[c]=true;scheduleRender()});
   });
 }
+/* ---------- firebase: masuk Google + sinkron antar perangkat ---------- */
+const FB_CONFIG={
+  apiKey:"AIzaSyBorVBxIZd03fvx9wNEUSIh8k_qe3PXAvw",
+  authDomain:"schedule-management-5dee2.firebaseapp.com",
+  projectId:"schedule-management-5dee2",
+  storageBucket:"schedule-management-5dee2.firebasestorage.app",
+  messagingSenderId:"694244802664",
+  appId:"1:694244802664:web:4eeccf972737d3d3143bdd"
+};
+const FB_VER='10.14.1';
+const FB_FLAGS=['schedule:kuliah-v1','schedule:jaga-uas-v1','schedule:uas-bersih-v1'];
+const fb={ready:false,auth:null,db:null,user:null,migrating:false,enabled:false,leaving:false};
+function loadScript(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.async=false;e.onload=ok;e.onerror=()=>no(new Error('gagal memuat '+src));document.head.appendChild(e)})}
+async function loadFirebase(){
+  if(fb.ready)return;
+  const base='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
+  await Promise.race([
+    Promise.all(['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'].map(f=>loadScript(base+f))),
+    new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))
+  ]);
+  firebase.initializeApp(FB_CONFIG);
+  fb.auth=firebase.auth();fb.db=firebase.firestore();
+  try{fb.db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  fb.ready=true;
+}
+function showGate(msg){
+  let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';g.className='gate';document.body.appendChild(g)}
+  g.innerHTML='<div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gate-t"><img src="favicon.svg" alt="" width="56" height="56"><h1 id="gate-t">Schedule Management</h1>'
+    +'<p>Masuk dengan akun Google agar tugas, jadwal, dan keuangan Anda sama di HP dan laptop. Data bersifat privat dan hanya bisa dibuka akun Anda.</p>'
+    +(msg?'<p class="gate-err" role="alert">'+esc(msg)+'</p>':'')
+    +'<button class="btn primary" data-act="login">Masuk dengan Google</button>'
+    +'<button class="btn" data-act="use-local">Lanjut tanpa masuk (hanya di perangkat ini)</button></div>';
+  g.hidden=false;const b=g.querySelector('button');if(b)b.focus({preventScroll:true});
+}
+function hideGate(){const g=$('#gate');if(g)g.hidden=true}
+async function fbLogin(){
+  const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+  try{await fb.auth.signInWithPopup(prov)}
+  catch(e){
+    const c=e&&e.code||'';
+    if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{await fb.auth.signInWithRedirect(prov)}catch(x){showGate('Gagal masuk ('+(x&&x.code||'error')+').')}}
+    else if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){}
+    else if(c==='auth/unauthorized-domain')showGate('Alamat situs ini ('+location.hostname+') belum ditambahkan ke Authorized domains di Firebase Authentication.');
+    else showGate('Gagal masuk ('+(c||'error')+'). Coba lagi.');
+  }
+}
+async function fbSignOut(){
+  if(!confirm('Keluar dari akun? Data tetap aman di akun dan muncul lagi saat Anda masuk.'))return;
+  fb.leaving=true;
+  try{await fb.auth.signOut()}catch(e){}
+  try{await fb.db.terminate();await fb.db.clearPersistence()}catch(e){}
+  location.reload();
+}
+async function fbMigrate(u){
+  const key='schedule:migrasi:'+u.uid;
+  try{if(localStorage.getItem(key)==='1')return}catch(e){return}
+  if(fb.migrating)return;fb.migrating=true;
+  const ops=[];
+  COLLS.forEach(c=>{
+    let loc=[];try{loc=JSON.parse(localStorage.getItem('pangkalan:'+c)||'[]')}catch(e){}
+    const have=new Set(Store.data[c].map(x=>x.id));
+    (Array.isArray(loc)?loc:[]).forEach(it=>{if(it&&typeof it.id==='string'&&it.id&&it.id.indexOf('/')<0&&!have.has(it.id))ops.push([c,it])});
+  });
+  try{
+    for(let i=0;i<ops.length;i+=400){const b=fb.db.batch();ops.slice(i,i+400).forEach(o=>b.set(Store.refs[o[0]].doc(o[1].id),o[1]));await b.commit()}
+    try{localStorage.setItem(key,'1')}catch(e){}
+    if(ops.length)toast(ops.length+' data dari perangkat ini dipindahkan ke akun.');
+  }catch(e){fb.migrating=false;toast('Data lama belum bisa dipindahkan. Akan dicoba lagi saat halaman dibuka.')}
+}
+function fbCloudInit(u){
+  fb.user=u;
+  FB_FLAGS.forEach(k=>{try{localStorage.setItem(k,'1')}catch(e){}});
+  hideGate();Store.mode='cloud';Store.error=null;
+  const base=fb.db.collection('users').doc(u.uid);
+  const timer=setTimeout(()=>{if(!COLLS.every(c=>Store.confirmed[c])){Store.slow=true;scheduleRender()}},10000);
+  let warned=false;
+  COLLS.forEach(c=>{
+    Store.refs[c]=base.collection(c);
+    Store.refs[c].onSnapshot(snap=>{
+      Store.data[c]=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
+      Store.loaded[c]=true;
+      if(!snap.metadata.fromCache){
+        Store.confirmed[c]=true;
+        if(COLLS.every(x=>Store.confirmed[x])){clearTimeout(timer);Store.slow=false;fbMigrate(u)}
+      }
+      scheduleRender();
+    },err=>{
+      Store.error=err&&err.code||'error';Store.loaded[c]=true;
+      if(!warned){warned=true;toast(Store.error==='permission-denied'?'Akses ditolak. Aturan keamanan Firestore belum dipasang.':'Penyimpanan bermasalah ('+Store.error+').')}
+      scheduleRender();
+    });
+  });
+}
 async function init(){
   let db=null,user=null,id=null;
   try{if(window.claude&&window.claude.use){const r=await Promise.all([window.claude.use('db'),window.claude.use('user')]);db=r[0];user=r[1]}}catch(e){}
   try{if(user)id=await user.id()}catch(e){}
-  if(db&&id)cloudInit(db,id);else localInit();
+  if(db&&id){cloudInit(db,id);return}
+  if(window.claude&&window.claude.use){localInit();return}
+  fb.enabled=true;
+  let lokal=false;try{lokal=localStorage.getItem('schedule:pakai-lokal')==='1'}catch(e){}
+  if(lokal){localInit();return}
+  try{await loadFirebase()}
+  catch(e){Store.mode='masuk';showGate('Layanan masuk belum bisa dihubungi. Periksa internet, lalu muat ulang halaman.');scheduleRender();return}
+  fb.auth.onAuthStateChanged(u=>{
+    if(u){if(Store.mode!=='cloud')fbCloudInit(u);return}
+    if(Store.mode==='cloud'){if(!fb.leaving)location.reload();return}
+    Store.mode='masuk';showGate();scheduleRender();
+  });
 }
 
 /* ---------- util UI ---------- */
@@ -611,8 +726,9 @@ function statusHTML(){
   if(Store.mode==='cloud'){
     if(Store.error)return d('bad','Penyimpanan bermasalah');
     if(Store.slow)return d('warn','Belum terhubung penuh');
-    return d('good','Tersimpan di akun, privat');
+    return '<button class="pill pill-btn" data-act="signout" title="'+esc(fb.user&&fb.user.email||'')+' · klik untuk keluar"><i class="dot good"></i>Tersinkron</button>';
   }
+  if(Store.mode==='lokal'&&fb.enabled)return '<button class="pill pill-btn" data-act="login-page"><i class="dot"></i>Masuk untuk sinkron</button>';
   return '';
 }
 function head(eyebrow,title,actions){return '<header class="page-head"><div><p class="eyebrow">'+eyebrow+'</p><h1>'+title+'</h1></div><div class="head-actions">'+(actions||'')+'</div></header>'}
@@ -1335,6 +1451,10 @@ document.addEventListener('click',e=>{
     case 'toggle-task':{const t=find('tasks');if(t)put('tasks',Object.assign({},t,{status:t.status==='done'?'todo':'done'}));break}
     case 'move-task':{const t=find('tasks');if(t){const o=['todo','doing','done'],i=o.indexOf(t.status||'todo')+(+el.dataset.dir);if(o.indexOf(t.status||'todo')>=0&&o[i])put('tasks',Object.assign({},t,{status:o[i]}))}break}
     case 'none':break;
+    case 'login':fbLogin();break;
+    case 'use-local':try{localStorage.setItem('schedule:pakai-lokal','1')}catch(e){}location.reload();break;
+    case 'login-page':try{localStorage.removeItem('schedule:pakai-lokal')}catch(e){}location.reload();break;
+    case 'signout':fbSignOut();break;
     case 'new-learn':learnForm(null);break;
     case 'edit-learn':{const t=find('learn');if(t)learnForm(t);break}
     case 'cycle-learn-old':{const t=find('learn');if(t){const o=['rencana','belajar','selesai'],nx=o[(Math.max(0,o.indexOf(t.status))+1)%3];put('learn',normLearn(Object.assign({},t,{status:nx,progress:nx==='rencana'?0:nx==='selesai'?100:Math.min(+t.progress||0,99)})))}break}
