@@ -431,6 +431,16 @@ body{margin:0}
   .cal{min-width:0}
   *{animation:none!important;transition:none!important}
 }
+
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.pbar{display:block;height:6px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:10px 0 6px}
+.pbar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s ease}
+.pbar.done>i{background:var(--good)}
+.nc a.chipmini{text-decoration:none}
+.rail .rb:nth-child(7){animation-delay:.46s}
+@media (max-width:440px){.tabbar-in{gap:4px;padding:6px}.tabbar-in .rb{width:42px;height:42px}}
+#l-cat{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer}
+#l-cat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -456,7 +466,7 @@ body{margin:0}
 (function(){
 'use strict';
 const $=(s,r)=>(r||document).querySelector(s);
-const COLLS=['tasks','briefs','money','events'];
+const COLLS=['tasks','briefs','money','events','learn'];
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const HR=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
 const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -493,7 +503,8 @@ const ICON={
  check:'<path d="m6.5 12.5 3.5 3.5 7.5-8"/>',
  arrow:'<path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/>',
  chev:'<path d="m7 10 5 5 5-5"/>',
- report:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8.5 16v-4M12 16V8.5M15.5 16v-2.5"/>'
+ report:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8.5 16v-4M12 16V8.5M15.5 16v-2.5"/>',
+ book:'<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v13H6.5A1.5 1.5 0 0 0 5 18.5z"/><path d="M5 18.5A1.5 1.5 0 0 0 6.5 20H19v-3"/>'
 };
 const svg=(n,s)=>'<svg class="ic" width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[n]+'</svg>';
 
@@ -503,13 +514,14 @@ const VIEWS={
   brief:{label:'Brief',icon:'brief',render:renderBriefs},
   keuangan:{label:'Keuangan',icon:'money',render:renderMoney},
   jadwal:{label:'Jadwal',icon:'cal',render:renderWeek},
+  belajar:{label:'Belajar',icon:'book',render:renderLearn},
   laporan:{label:'Laporan',icon:'report',render:renderReport}
 };
 
 /* ---------- state ---------- */
 function weekStartOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
-const S={view:'beranda',month:monthStr(new Date()),week:weekStartOf(new Date()),proj:'',mf:'semua',bq:'',bstatus:'semua',briefId:null,briefOpen:false,hbf:'semua',htf:'semua'};
-const Store={mode:'memuat',data:{tasks:[],briefs:[],money:[],events:[]},loaded:{},confirmed:{},refs:{},slow:false,error:null};
+const S={view:'beranda',month:monthStr(new Date()),week:weekStartOf(new Date()),proj:'',mf:'semua',bq:'',bstatus:'semua',briefId:null,briefOpen:false,hbf:'semua',htf:'semua',lf:'semua',lc:''};
+const Store={mode:'memuat',data:{tasks:[],briefs:[],money:[],events:[],learn:[]},loaded:{},confirmed:{},refs:{},slow:false,error:null};
 let rq=0;
 const scheduleRender=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})};
 const ready=()=>Store.mode!=='memuat'&&COLLS.every(c=>Store.loaded[c]);
@@ -591,7 +603,7 @@ function fieldHTML(f,vals){
   if(f.type==='select')inner='<select id="'+id+'" name="'+f.key+'">'+f.options.map(o=>'<option value="'+esc(o[0])+'"'+(String(o[0])===String(v)?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';
   else if(f.type==='textarea')inner='<textarea id="'+id+'" name="'+f.key+'" rows="'+(f.rows||3)+'" placeholder="'+esc(f.placeholder||'')+'">'+esc(v)+'</textarea>';
   else if(f.type==='money')inner='<input id="'+id+'" name="'+f.key+'" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="'+(v?nf.format(v):'')+'">';
-  else inner='<input id="'+id+'" name="'+f.key+'" type="'+(f.type||'text')+'" value="'+esc(v)+'" placeholder="'+esc(f.placeholder||'')+'"'+(f.datalist?' list="dl-'+f.key+'"':'')+' autocomplete="off">';
+  else inner='<input id="'+id+'" name="'+f.key+'" type="'+(f.type||'text')+'" value="'+esc(v)+'" placeholder="'+esc(f.placeholder||'')+'"'+(f.datalist?' list="dl-'+f.key+'"':'')+(f.type==='number'?' min="0"'+(f.max!=null?' max="'+f.max+'"':'')+' inputmode="numeric"':'')+' autocomplete="off">';
   return '<label class="'+cls+'"><span>'+esc(f.label)+(f.type==='money'?' (Rp)':'')+'</span>'+inner+'</label>';
 }
 function openForm(cfg){
@@ -617,6 +629,7 @@ $('#sheet-form').addEventListener('submit',e=>{
   for(const fld of cfg.fields){
     const el=f.elements.namedItem(fld.key);let v=el?el.value:'';
     if(fld.type==='money')v=parseInt(String(v).replace(/\D/g,''),10)||0;
+    else if(fld.type==='number')v=Math.max(0,parseInt(v,10)||0);
     else if(fld.type==='textarea')v=v.replace(/\s+$/,'');
     else v=v.trim();
     vals[fld.key]=v;
@@ -931,7 +944,7 @@ function renderHome(){
     +'<div class="kv"><span class="muted">Pemasukan</span><b style="color:var(--good)">'+rp(s.i)+'</b></div><div class="kv"><span class="muted">Pengeluaran</span><b>'+rp(s.o)+'</b></div>'
     +'<div class="meter" role="img" aria-label="Pengeluaran '+pct+' persen dari pemasukan"><i style="width:'+pct+'%;'+(s.o>s.i&&s.i>0?'background:var(--bad)':'')+'"></i></div>'
     +'<div class="kv"><span class="muted">Sisa</span><b style="color:'+(s.net<0?'var(--bad)':'var(--ink)')+'">'+rp(s.net)+'</b></div></section>';
-  return '<p class="eyebrow">'+esc(fmtLong(now))+' · '+sapa+'</p>'+hero+quick+top+secB+secT+'<div class="home">'+agenda+uang+'</div>';
+  return '<p class="eyebrow">'+esc(fmtLong(now))+' · '+sapa+'</p>'+hero+quick+top+secB+secT+'<div class="home">'+agenda+uang+learnHome()+'</div>';
 }
 
 /* ---------- laporan bulanan ---------- */
@@ -1046,7 +1059,7 @@ function importJson(file){
       const arr=Array.isArray(o[c])?o[c]:[];
       for(const it of arr){
         if(!it||typeof it!=='object'||typeof it.id!=='string'||!it.id||it.id.length>120)continue;
-        if(!okDate(it.date)||!okDate(it.due))continue;
+        if(!okDate(it.date)||!okDate(it.due)||!okDate(it.target))continue;
         if(await put(c,it))n++;
       }
     }
@@ -1077,8 +1090,95 @@ async function exportXlsx(){
   sheet('Jadwal',D.events.slice().sort(byDate).map(e=>({Tanggal:e.date||'',Hari:e.date?HARI[parse(e.date).getDay()]:'',Mulai:e.start||'',Selesai:e.end||'',Agenda:e.title||'',Jenis:e.kind||'',Catatan:e.note||''})),[12,10,8,8,42,11,60]);
   sheet('Tugas',D.tasks.slice().map(t=>({Judul:t.title||'',Proyek:t.project||'',Status:(STAT.find(x=>x[0]===(t.status||'todo'))||STAT[0])[1],Prioritas:t.prio||'',Tenggat:t.due||'',Catatan:t.note||''})),[40,18,14,10,12,50]);
   sheet('Brief',D.briefs.slice().map(b=>({Judul:b.title||'',Klien:b.client||'',Status:b.status||'',Diubah:b.updatedAt?ymd(new Date(b.updatedAt)):'',Isi:b.body||''})),[34,22,10,12,90]);
+  sheet('Belajar',D.learn.slice().map(t=>({Topik:t.title||'',Kategori:t.category||'',Status:(LSTAT.find(x=>x[0]===t.status)||LSTAT[0])[1],Progres:(+t.progress||0)+'%',Menit:+t.minutes||0,Target:t.target||'',Tautan:t.link||'',Catatan:t.note||''})),[34,14,14,9,8,12,40,50]);
   XLSX.writeFile(wb,'schedule-management-data-'+today()+'.xlsx');
   toast('File Excel diunduh.');
+}
+
+
+/* ---------- belajar ---------- */
+const LSTAT=[['rencana','Rencana'],['belajar','Sedang belajar'],['selesai','Selesai']];
+const LCATS=['Desain','Video','Coding','Bahasa','Bisnis','Umum'];
+const fmtMin=m=>{m=+m||0;if(m<=0)return '0 mnt';const h=Math.floor(m/60),r=m%60;return h?h+' j'+(r?' '+r+' m':''):r+' mnt'};
+function normLearn(o){
+  o=Object.assign({},o);
+  let p=Math.min(100,Math.max(0,+o.progress||0));
+  if(o.status==='selesai')p=100;
+  else if(p>=100){p=100;o.status='selesai'}
+  else if(o.status==='rencana'&&p>0)o.status='belajar';
+  o.progress=p;o.minutes=Math.max(0,+o.minutes||0);o.updatedAt=Date.now();
+  return o;
+}
+function learnCats(){const s=new Set(LCATS);Store.data.learn.forEach(t=>{if(t.category)s.add(t.category)});return Array.from(s)}
+function learnForm(t,defaults){
+  const isNew=!t;
+  const v=t||Object.assign({title:'',category:'',status:'rencana',target:'',progress:0,minutes:0,link:'',note:''},defaults||{});
+  openForm({
+    title:isNew?'Topik belajar baru':'Ubah topik belajar',values:v,
+    fields:[
+      {key:'title',label:'Mau belajar apa?',required:true,placeholder:'Contoh: Dasar Blender 3D'},
+      {key:'category',label:'Kategori',half:true,datalist:learnCats(),placeholder:'Contoh: Desain'},
+      {key:'status',label:'Status',type:'select',half:true,options:LSTAT},
+      {key:'target',label:'Target selesai',type:'date',half:true},
+      {key:'progress',label:'Progres (%)',type:'number',max:100,half:true},
+      {key:'minutes',label:'Total menit belajar',type:'number',half:true},
+      {key:'link',label:'Tautan materi',placeholder:'https://…'},
+      {key:'note',label:'Catatan',type:'textarea',placeholder:'Bab, sumber, atau hal yang perlu diingat'}
+    ],
+    validate:x=>{
+      if(x.progress>100)return 'Progres maksimal 100.';
+      if(x.link&&!/^https?:\/\//i.test(x.link))return 'Tautan harus diawali http:// atau https://.';
+      return '';
+    },
+    onSave:vals=>{put('learn',normLearn(Object.assign({},t||{id:uid(),createdAt:Date.now()},vals)))},
+    onDelete:isNew?null:()=>del('learn',t.id)
+  });
+}
+function learnCard(t,hot){
+  const st=(LSTAT.find(x=>x[0]===t.status)||LSTAT[0]),p=Math.min(100,Math.max(0,+t.progress||0));
+  const bits=[];if(t.category)bits.push(esc(t.category));
+  if(t.target){const n=diff(t.target,today());bits.push(t.status==='selesai'?fmtDate(t.target):n<0?'Lewat '+(-n)+' hari':n===0?'Target hari ini':fmtDate(t.target))}
+  const link=/^https:\/\//i.test(t.link||'')?'<a class="chipmini" data-act="none" href="'+esc(t.link)+'" target="_blank" rel="noopener noreferrer">Buka materi</a>':'';
+  return '<article class="nc'+(hot?' hot':'')+'" style="--nw:58px;--nh:56px" data-act="edit-learn" data-id="'+esc(t.id)+'"><span class="nf"></span>'
+    +'<div class="nacts"><button class="rnd" data-act="edit-learn" data-id="'+esc(t.id)+'" aria-label="Ubah topik">'+svg('arrow',18)+'</button></div>'
+    +'<span class="av ic">'+svg('book',22)+'</span>'
+    +'<div><h3>'+esc(t.title)+'</h3><p class="sub">'+(bits.join(' · ')||'Tanpa kategori')+exFlag(t)+'</p>'
+    +'<div class="pbar'+(t.status==='selesai'?' done':'')+'" role="img" aria-label="Progres '+p+' persen"><i style="width:'+p+'%"></i></div>'
+    +'<p class="sub">'+p+'% · '+esc(fmtMin(t.minutes))+(link?' · ':'')+link+'</p></div>'
+    +'<div class="meta"><div><b>Status</b><button class="stat-pill" data-act="cycle-learn" data-id="'+esc(t.id)+'" aria-label="Ganti status, sekarang '+esc(st[1])+'">'+esc(st[1])+svg('chev',14)+'</button></div>'
+    +'<div style="text-align:right"><b>Catat waktu</b><button class="chipmini" style="cursor:pointer;border:0" data-act="learn-log" data-id="'+esc(t.id)+'" aria-label="Tambah 30 menit belajar">+30 mnt</button></div></div></article>';
+}
+function renderLearn(){
+  if(!ready())return loading('Belajar','Daftar belajar');
+  const D=Store.data.learn,all=D.slice();
+  const n=k=>all.filter(t=>t.status===k).length,mins=all.reduce((a,t)=>a+(+t.minutes||0),0);
+  const tiles='<div class="tiles"><div class="tile"><div class="k">Topik</div><div class="v">'+all.length+'</div></div><div class="tile"><div class="k">Sedang belajar</div><div class="v">'+n('belajar')+'</div></div><div class="tile"><div class="k">Selesai</div><div class="v good">'+n('selesai')+'</div></div><div class="tile"><div class="k">Total waktu</div><div class="v">'+esc(fmtMin(mins))+'</div></div></div>';
+  const cats=learnCats().filter(c=>all.some(t=>t.category===c));
+  if(S.lc&&!cats.includes(S.lc))S.lc='';
+  const order={belajar:0,rencana:1,selesai:2};
+  const list=all.filter(t=>(S.lf==='semua'||t.status===S.lf)&&(!S.lc||t.category===S.lc))
+    .sort((a,b)=>(order[a.status]-order[b.status])||((a.target||'9')<(b.target||'9')?-1:(a.target||'9')>(b.target||'9')?1:0)||((b.updatedAt||0)-(a.updatedAt||0)));
+  const firstHot=list.findIndex(t=>t.status==='belajar');
+  const chips='<div class="chips">'+[['semua','Semua']].concat(LSTAT).map(x=>chipH('lf',x[0],x[1],S.lf)).join('')
+    +(cats.length?'<select id="l-cat" aria-label="Filter kategori" style="margin-left:4px"><option value="">Semua kategori</option>'+cats.map(c=>'<option value="'+esc(c)+'"'+(S.lc===c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select>':'')+'</div>';
+  let body;
+  if(!all.length)body='<div class="ed-empty"><p>Belum ada topik belajar. Catat hal yang ingin Anda pelajari, lalu pantau progresnya di sini.</p><div class="chips" style="justify-content:center"><button class="btn primary" data-act="new-learn">'+svg('plus',18)+'Topik baru</button><button class="btn" data-act="seed-learn">Isi contoh topik</button></div></div>';
+  else if(!list.length)body='<div class="ed-empty"><p>Tidak ada topik dengan filter ini.</p></div>';
+  else body='<div class="lgrid">'+list.map((t,i)=>learnCard(t,i===firstHot)).join('')+'</div>';
+  return head('Belajar','Daftar belajar',addBtn('new-learn','Topik baru'))+tiles+'<div style="margin-bottom:16px">'+chips+'</div>'+body;
+}
+async function seedLearn(){
+  const mk=o=>put('learn',Object.assign({id:uid(),createdAt:Date.now(),updatedAt:Date.now(),contoh:true},o));
+  await mk({title:'Dasar Blender 3D',category:'Desain',status:'belajar',progress:35,minutes:240,target:ymd(addDays(parse(today()),30)),link:'',note:''});
+  await mk({title:'JavaScript untuk pemula',category:'Coding',status:'rencana',progress:0,minutes:0,target:'',link:'',note:''});
+  await mk({title:'Teknik color grading video',category:'Video',status:'selesai',progress:100,minutes:360,target:'',link:'',note:''});
+  toast('Contoh topik ditambahkan.');
+}
+function learnHome(){
+  const act=Store.data.learn.filter(t=>t.status==='belajar').sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,3);
+  return '<section class="panel"><div class="panel-head"><h2>Sedang dipelajari</h2><button class="btn sm" data-act="go" data-view="belajar">Buka</button></div>'
+    +(act.length?act.map(t=>'<button class="li" data-act="edit-learn" data-id="'+esc(t.id)+'" style="grid-template-columns:minmax(0,1fr)"><span><span class="t">'+esc(t.title)+'</span><span class="s" style="display:block">'+(+t.progress||0)+'% · '+esc(t.category||'Tanpa kategori')+'</span><span class="pbar"><i style="width:'+(+t.progress||0)+'%"></i></span></span></button>').join('')
+      :'<p class="empty">Belum ada topik yang sedang dipelajari.</p>')+'</section>';
 }
 
 /* ---------- contoh data ---------- */
@@ -1171,6 +1271,13 @@ document.addEventListener('click',e=>{
     case 'edit-task':{const t=find('tasks');if(t)taskForm(t);break}
     case 'toggle-task':{const t=find('tasks');if(t)put('tasks',Object.assign({},t,{status:t.status==='done'?'todo':'done'}));break}
     case 'move-task':{const t=find('tasks');if(t){const o=['todo','doing','done'],i=o.indexOf(t.status||'todo')+(+el.dataset.dir);if(o[i])put('tasks',Object.assign({},t,{status:o[i]}))}break}
+    case 'none':break;
+    case 'new-learn':learnForm(null);break;
+    case 'edit-learn':{const t=find('learn');if(t)learnForm(t);break}
+    case 'cycle-learn':{const t=find('learn');if(t){const o=['rencana','belajar','selesai'],nx=o[(Math.max(0,o.indexOf(t.status))+1)%3];put('learn',normLearn(Object.assign({},t,{status:nx,progress:nx==='rencana'?0:nx==='selesai'?100:Math.min(+t.progress||0,99)})))}break}
+    case 'learn-log':{const t=find('learn');if(t)put('learn',normLearn(Object.assign({},t,{minutes:(+t.minutes||0)+30,status:t.status==='rencana'?'belajar':t.status})));break}
+    case 'lf':S.lf=el.dataset.v;render();break;
+    case 'seed-learn':seedLearn();break;
     case 'print':window.print();break;
     case 'xlsx':exportXlsx();break;
     case 'json':exportJson();break;
@@ -1201,6 +1308,7 @@ document.addEventListener('click',e=>{
 $('#view').addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='f-proj'){S.proj=t.value;render()}
+  else if(t.id==='l-cat'){S.lc=t.value;render()}
   else if(t.id==='b-status')briefInput();
   else if(t.id==='r-import'&&t.files&&t.files[0]){importJson(t.files[0]);t.value=''}
 });
