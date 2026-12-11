@@ -457,6 +457,16 @@ body{margin:0}
 .stat-pill.st-delay{color:var(--warn);border-color:var(--warn)}
 .stat-pill.st-batal{color:var(--bad);border-color:var(--bad)}
 .task .t-meta{align-items:center}
+
+.k-kerja{--kc:#FFA03A}.k-rapat{--kc:#6AA8FF}.k-produksi{--kc:#B48CFF}.k-pribadi{--kc:#5FD39A}.k-kuliah{--kc:#2BC4D4}.k-ujian{--kc:#FF6B5E}.k-pengawas{--kc:#FF7EB8}.k-lainnya{--kc:#A3A3AB}
+.ev[class*=k-]{background:var(--kc)}
+.slot[class*=k-]{background:color-mix(in srgb,var(--kc) 20%,var(--surface));box-shadow:inset 3px 0 0 var(--kc)}
+.slot[class*=k-] .tm{color:var(--kc)}
+.li[class*=k-] .time{color:var(--kc)}
+.cal .ce[class*=k-]{border-left-color:var(--kc)}
+.klegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-4px 0 14px;font-size:12px;font-weight:600;color:var(--muted)}
+.klegend span{display:inline-flex;align-items:center;gap:6px}
+.klegend i{width:10px;height:10px;border-radius:50%;background:var(--kc)}
 </style>
 </head>
 <body>
@@ -836,6 +846,8 @@ function renderMoney(){
 
 /* ---------- jadwal ---------- */
 const KINDS=['Kerja','Rapat','Produksi','Pribadi','Kuliah','Ujian','Pengawas','Lainnya'];
+const kc=e=>'k-'+(KINDS.indexOf(e.kind||'Kerja')>=0?(e.kind||'Kerja'):'Lainnya').toLowerCase();
+const kindLegend=()=>'<div class="klegend" aria-label="Warna jenis agenda">'+KINDS.map(k=>'<span class="k-'+k.toLowerCase()+'"><i></i>'+k+'</span>').join('')+'</div>';
 function eventForm(e,defaults){
   const isNew=!e;
   const v=e||Object.assign({title:'',date:today(),start:'',end:'',kind:'Kerja',note:''},defaults||{});
@@ -856,7 +868,7 @@ function eventForm(e,defaults){
 }
 const evSort=(a,b)=>(a.start||'')<(b.start||'')?-1:(a.start||'')>(b.start||'')?1:0;
 const evTime=e=>e.start?(e.end?e.start+'–'+e.end:e.start):'Seharian';
-function evSlot(e){return '<button class="slot" data-act="edit-event" data-id="'+esc(e.id)+'"><span class="tm">'+esc(evTime(e))+' · '+esc(e.kind||'Kerja')+'</span><span class="tt">'+esc(e.title)+exFlag(e)+'</span></button>'}
+function evSlot(e){return '<button class="slot '+kc(e)+'" data-act="edit-event" data-id="'+esc(e.id)+'"><span class="tm">'+esc(evTime(e))+' · '+esc(e.kind||'Kerja')+'</span><span class="tt">'+esc(e.title)+exFlag(e)+'</span></button>'}
 function dueSlot(t){return '<button class="slot due" data-act="edit-task" data-id="'+esc(t.id)+'"><span class="tm">Tenggat</span><span class="tt">'+esc(t.title)+'</span></button>'}
 function renderWeek(){
   if(!ready())return loading('Jadwal mingguan','Jadwal');
@@ -874,7 +886,7 @@ function renderWeek(){
       +'<button class="btn sm add" data-act="new-event" data-date="'+k+'">'+svg('plus',14)+'Agenda</button></section>');
   }
   const nav='<div class="stepper"><button class="icon-btn" data-act="week" data-d="-1" aria-label="Minggu sebelumnya">'+svg('left',18)+'</button><span class="label" style="min-width:150px">'+range+'</span><button class="icon-btn" data-act="week" data-d="1" aria-label="Minggu berikutnya">'+svg('right',18)+'</button></div><button class="btn" data-act="week" data-d="0">Minggu ini</button>';
-  return head(nEv+' agenda · '+nDue+' tenggat minggu ini','Jadwal',nav+addBtn('new-event','Agenda'))+'<div class="week">'+days.join('')+'</div>';
+  return head(nEv+' agenda · '+nDue+' tenggat minggu ini','Jadwal',nav+addBtn('new-event','Agenda'))+kindLegend()+'<div class="week">'+days.join('')+'</div>';
 }
 
 /* ---------- beranda ---------- */
@@ -894,7 +906,7 @@ function schedHTML(){
   if(timed.length){
     timed.forEach(e=>{
       const a=toMin(e.start),b=e.end?toMin(e.end):a+60;
-      inner+='<button class="ev" data-act="edit-event" data-id="'+esc(e.id)+'" style="left:'+((a-lo)/span*100).toFixed(2)+'%;width:'+(Math.max(b-a,30)/span*100).toFixed(2)+'%" title="'+esc(evTime(e)+' '+e.title)+'"><span class="tm">'+esc(e.start)+'</span><span class="tt">'+esc(e.title)+'</span></button>';
+      inner+='<button class="ev '+kc(e)+'" data-act="edit-event" data-id="'+esc(e.id)+'" style="left:'+((a-lo)/span*100).toFixed(2)+'%;width:'+(Math.max(b-a,30)/span*100).toFixed(2)+'%" title="'+esc(evTime(e)+' '+e.title)+'"><span class="tm">'+esc(e.start)+'</span><span class="tt">'+esc(e.title)+'</span></button>';
     });
     if(nowM>=lo&&nowM<=hi)inner+='<span class="now" style="left:'+((nowM-lo)/span*100).toFixed(2)+'%"><i>'+pad(now.getHours())+':'+pad(now.getMinutes())+'</i></span>';
   }else{
@@ -961,7 +973,7 @@ function renderHome(){
       :'<div class="ed-empty" style="padding:26px"><p>'+(active.length?'Tidak ada tugas dengan filter ini.':'Semua tugas selesai.')+'</p><button class="btn primary" data-act="new-task">'+svg('plus',18)+'Tugas baru</button></div>')+'</section>';
   const evs=D.events.filter(x=>x.date===ts).sort(evSort),dues=D.tasks.filter(t=>t.due===ts&&isOpen(t));
   const agenda='<section class="panel"><div class="panel-head"><h2>Hari ini</h2><button class="btn sm" data-act="go" data-view="jadwal">Jadwal</button></div>'
-    +(evs.length||dues.length?'<div class="list">'+evs.map(e=>'<button class="li" data-act="edit-event" data-id="'+esc(e.id)+'"><span class="time">'+esc(evTime(e))+'</span><span><span class="t">'+esc(e.title)+'</span>'+exFlag(e)+'<span class="s" style="display:block">'+esc(e.kind||'Kerja')+'</span></span></button>').join('')+dues.map(t=>'<button class="li" data-act="edit-task" data-id="'+esc(t.id)+'"><span class="time">Tenggat</span><span><span class="t">'+esc(t.title)+'</span></span></button>').join('')+'</div>':'<p class="empty">Tidak ada agenda atau tenggat hari ini.</p>')+'</section>';
+    +(evs.length||dues.length?'<div class="list">'+evs.map(e=>'<button class="li '+kc(e)+'" data-act="edit-event" data-id="'+esc(e.id)+'"><span class="time">'+esc(evTime(e))+'</span><span><span class="t">'+esc(e.title)+'</span>'+exFlag(e)+'<span class="s" style="display:block">'+esc(e.kind||'Kerja')+'</span></span></button>').join('')+dues.map(t=>'<button class="li" data-act="edit-task" data-id="'+esc(t.id)+'"><span class="time">Tenggat</span><span><span class="t">'+esc(t.title)+'</span></span></button>').join('')+'</div>':'<p class="empty">Tidak ada agenda atau tenggat hari ini.</p>')+'</section>';
   const m=monthStr(now),s=sums(monthTx(m)),pct=s.i>0?Math.min(100,Math.round(s.o/s.i*100)):(s.o>0?100:0);
   const uang='<section class="panel"><div class="panel-head"><h2>Keuangan '+monthLabel(m)+'</h2><button class="btn sm" data-act="go" data-view="keuangan">Buka</button></div>'
     +'<div class="kv"><span class="muted">Pemasukan</span><b style="color:var(--good)">'+rp(s.i)+'</b></div><div class="kv"><span class="muted">Pengeluaran</span><b>'+rp(s.o)+'</b></div>'
@@ -995,7 +1007,7 @@ function calGrid(m,evs){
   for(let i=0;i<lead;i++)h+='<div class="out"></div>';
   for(let d=1;d<=days;d++){
     const k=m+'-'+pad(d),list=evs.filter(e=>e.date===k);
-    h+='<div><span class="dn">'+d+'</span>'+list.slice(0,3).map(e=>'<span class="ce'+(e.kind==='Ujian'?' uj':'')+'">'+esc((e.start?e.start+' ':'')+e.title)+'</span>').join('')+(list.length>3?'<span class="more">+'+(list.length-3)+' lagi</span>':'')+'</div>';
+    h+='<div><span class="dn">'+d+'</span>'+list.slice(0,3).map(e=>'<span class="ce '+kc(e)+'">'+esc((e.start?e.start+' ':'')+e.title)+'</span>').join('')+(list.length>3?'<span class="more">+'+(list.length-3)+' lagi</span>':'')+'</div>';
   }
   const rest=(7-((lead+days)%7))%7;
   for(let i=0;i<rest;i++)h+='<div class="out"></div>';
