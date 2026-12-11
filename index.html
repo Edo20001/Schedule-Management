@@ -1394,7 +1394,7 @@ const KULIAH=[
   {k:'VC544',n:'Packaging Design',sks:3,kl:'X',dsn:'Dr. Dra. Sufiana, M.Sn.',d:2,s:'08:00',e:'10:30',r:'E-502'},
   {k:'CP501',n:'Sinematografi',sks:3,kl:'X',dsn:'Farah Fauziah, S.Hub.Int., M.A.',d:2,s:'13:00',e:'15:30',r:'E-305'},
   {k:'VC024',n:'Agama Kristen',sks:2,kl:'X',dsn:'Agus Djaja Gunawan, MSc, MMin.',d:3,s:'08:00',e:'09:40',r:'N-203'},
-  {k:'VC004',n:'ECC Level 4',sks:0,kl:'A',dsn:'Dr. Jenny Ngo, M.Sc.Ed.',d:3,s:'10:30',e:'',r:'B-301',akhir:'2026-12-16'},
+  {k:'VC004',n:'ECC Level 4',sks:0,kl:'A',dsn:'Dr. Jenny Ngo, M.Sc.Ed.',d:3,s:'10:30',e:'',r:'B-301',akhir:'2026-12-09'},
   {k:'VC548',n:'Pemasaran Terpadu',sks:3,kl:'X',dsn:AJ,d:4,s:'08:00',e:'10:30',r:'N-302'},
   {k:'VC549',n:'Umkm Branding',sks:3,kl:'X',dsn:BB,d:4,s:'10:30',e:'13:00',r:'N-201'}
 ];
@@ -1450,6 +1450,15 @@ async function importJaga(){
 }
 const jagaTimer=setInterval(()=>{if(ready()){clearInterval(jagaTimer);importJaga()}},400);
 const kuliahTimer=setInterval(()=>{if(ready()){clearInterval(kuliahTimer);importKuliah()}},300);
+async function bersihkanKuliahUas(){
+  let done=false;try{done=localStorage.getItem('schedule:uas-bersih-v1')==='1'}catch(e){}
+  if(done)return;
+  const lama=Store.data.events.filter(e=>e.kind==='Kuliah'&&String(e.id).indexOf('kuliah-')===0&&e.date>='2026-12-14');
+  for(const e of lama)await del('events',e.id);
+  try{localStorage.setItem('schedule:uas-bersih-v1','1')}catch(e){}
+}
+const bersihTimer=setInterval(()=>{if(ready()&&localStorage.getItem('schedule:kuliah-v1')){clearInterval(bersihTimer);bersihkanKuliahUas()}},500);
+
 
 const h0=location.hash.replace('#','');if(VIEWS[h0])S.view=h0;
 render();
