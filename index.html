@@ -835,7 +835,7 @@ function renderMoney(){
 }
 
 /* ---------- jadwal ---------- */
-const KINDS=['Kerja','Rapat','Produksi','Pribadi','Kuliah','Ujian','Lainnya'];
+const KINDS=['Kerja','Rapat','Produksi','Pribadi','Kuliah','Ujian','Pengawas','Lainnya'];
 function eventForm(e,defaults){
   const isNew=!e;
   const v=e||Object.assign({title:'',date:today(),start:'',end:'',kind:'Kerja',note:''},defaults||{});
@@ -1430,6 +1430,25 @@ async function importKuliah(){
   try{localStorage.setItem('schedule:kuliah-v1','1')}catch(e){}
   toast('Jadwal kuliah dan ujian Desember ditambahkan.');
 }
+const JAGA=[
+  ['2026-12-15','10:30','N-116',['S1-MBD · Risk Management for Business / 2024 / 3 / X','S1-IND · Teknologi Informasi Dan Pemrograman / 2024 / 3 / X']],
+  ['2026-12-17','13:00','N-201',['S1-INF · Machine Learning / 2024 / 5 / X']],
+  ['2026-12-18','08:00','N-110',['S1-IND · Introduction to Artificial Intelligence / 2026 / 1 / X','S1-ELK · Introduction to Artificial Intelligence / 2026 / 1 / X','S1-ELK · Pengantar Artificial Intelligence / 2024 / 5 / X','S1-INF · AI/ML Capstone Project / 2024 / 5 / X']]
+];
+async function importJaga(){
+  let done=false;try{done=localStorage.getItem('schedule:jaga-uas-v1')==='1'}catch(e){}
+  if(done)return;
+  const have=new Set(Store.data.events.map(e=>e.id));
+  for(const j of JAGA){
+    const id='jaga-'+j[2]+'-'+j[0];if(have.has(id))continue;
+    const h=parseInt(j[1],10),m=parseInt(j[1].slice(3),10)-15,t=m<0?pad(h-1)+':'+pad(m+60):pad(h)+':'+pad(m);
+    await put('events',{id:id,createdAt:Date.now(),title:'Jaga UAS ('+j[2]+')',date:j[0],start:j[1],end:'',kind:'Pengawas',
+      note:'Pengawas UAS Gasal 2026/2027 · Ruang '+j[2]+'\nHadir 15 menit sebelum ujian (sekitar '+t+').\n'+j[3].join('\n')+'\nIsi presensi sebelum mengambil berkas ujian dan setelah mengembalikannya di BAA Lt. 1.'});
+  }
+  try{localStorage.setItem('schedule:jaga-uas-v1','1')}catch(e){}
+  toast('Jadwal jaga UAS ditambahkan.');
+}
+const jagaTimer=setInterval(()=>{if(ready()){clearInterval(jagaTimer);importJaga()}},400);
 const kuliahTimer=setInterval(()=>{if(ready()){clearInterval(kuliahTimer);importKuliah()}},300);
 
 const h0=location.hash.replace('#','');if(VIEWS[h0])S.view=h0;
