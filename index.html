@@ -457,7 +457,7 @@ body{margin:0}
 .stat-pill.st-batal{color:var(--bad);border-color:var(--bad)}
 .task .t-meta{align-items:center}
 
-.k-kerja{--kc:#FFA03A}.k-rapat{--kc:#6AA8FF}.k-produksi{--kc:#B48CFF}.k-pribadi{--kc:#5FD39A}.k-kuliah{--kc:#2BC4D4}.k-ujian{--kc:#FF6B5E}.k-pengawas{--kc:#FF7EB8}.k-lainnya{--kc:#A3A3AB}
+.k-kerja{--kc:#FFA03A}.k-rapat{--kc:#6AA8FF}.k-produksi{--kc:#B48CFF}.k-pribadi{--kc:#5FD39A}.k-kuliah{--kc:#2BC4D4}.k-ujian{--kc:#FF6B5E}.k-pengawas{--kc:#FF7EB8}.k-pelayanan{--kc:#C9DC4E}.k-lainnya{--kc:#A3A3AB}
 .ev[class*=k-]{background:var(--kc)}
 .slot[class*=k-]{background:color-mix(in srgb,var(--kc) 20%,var(--surface));box-shadow:inset 3px 0 0 var(--kc)}
 .slot[class*=k-] .tm{color:var(--kc)}
@@ -1032,7 +1032,7 @@ function renderMoney(){
 }
 
 /* ---------- jadwal ---------- */
-const KINDS=['Kerja','Rapat','Produksi','Pribadi','Kuliah','Ujian','Pengawas','Lainnya'];
+const KINDS=['Kerja','Rapat','Produksi','Pribadi','Kuliah','Ujian','Pengawas','Pelayanan','Lainnya'];
 const kc=e=>'k-'+(KINDS.indexOf(e.kind||'Kerja')>=0?(e.kind||'Kerja'):'Lainnya').toLowerCase();
 const kindLegend=()=>'<div class="klegend" aria-label="Warna jenis agenda">'+KINDS.map(k=>'<span class="k-'+k.toLowerCase()+'"><i></i>'+k+'</span>').join('')+'</div>';
 function eventForm(e,defaults){
@@ -1694,6 +1694,19 @@ async function importJaga(){
   try{localStorage.setItem('schedule:jaga-uas-v1','1')}catch(e){}
   toast('Jadwal jaga UAS ditambahkan.');
 }
+const PELAYANAN=[['2026-12-19','Keyboard'],['2026-12-25','Mulmed']];
+async function importPelayanan(){
+  let done=false;try{done=localStorage.getItem('schedule:pelayanan-v1')==='1'}catch(e){}
+  if(done)return;
+  const have=new Set(Store.data.events.map(e=>e.id));
+  for(const x of PELAYANAN){
+    const id='pelayanan-'+x[0]+'-'+x[1].toLowerCase();if(have.has(id))continue;
+    await put('events',{id:id,createdAt:Date.now(),title:'Pelayanan: '+x[1],date:x[0],start:'',end:'',kind:'Pelayanan',note:'Jam belum diisi. Ketuk agenda ini untuk menambahkan jam atau catatan.'});
+  }
+  try{localStorage.setItem('schedule:pelayanan-v1','1')}catch(e){}
+  toast('Jadwal pelayanan ditambahkan.');
+}
+const pelTimer=setInterval(()=>{if(ready()&&(Store.mode!=='cloud'||COLLS.every(c=>Store.confirmed[c]))){clearInterval(pelTimer);importPelayanan()}},400);
 const jagaTimer=setInterval(()=>{if(ready()){clearInterval(jagaTimer);importJaga()}},400);
 const kuliahTimer=setInterval(()=>{if(ready()){clearInterval(kuliahTimer);importKuliah()}},300);
 async function bersihkanKuliahUas(){
