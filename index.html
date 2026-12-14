@@ -543,6 +543,32 @@ body{margin:0}
 .dpanel{scroll-margin-bottom:96px}
 @media (min-width:720px){.head-actions .jrow+.jrow{margin-left:8px}}
 @media (max-width:719px){.head-actions{width:100%;gap:10px}.jrow{justify-content:space-between;width:100%}}
+
+.rail .rb:nth-child(8){animation-delay:.5s}
+.sgrid{display:grid;gap:16px;max-width:720px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.srow b{display:block;overflow-wrap:anywhere}
+.s{margin:2px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.mlist{display:flex;flex-direction:column;gap:8px}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.mrow.on{border-color:var(--accent)}
+.mic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--accent)}
+.mi-t{flex:1;min-width:0}
+.mi-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mp{position:fixed;z-index:40;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow:hidden}
+#mp .mp-bar{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 14px}
+#mp .mp-t{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+#mp .mp-t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mp .mp-t svg{flex:none;color:var(--accent)}
+#mp .mp-b{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+#mp .mp-b:hover,#mp .mp-b:focus-visible{background:var(--surface2);color:var(--ink);outline:none}
+#mp iframe{display:block;border:0;border-radius:0 0 18px 18px;color-scheme:normal}
+#mp.min iframe{height:0;visibility:hidden}
+#mp.min [data-act=mp-toggle] svg{transform:rotate(180deg)}
+@media (min-width:900px){#mp{bottom:calc(90px + env(safe-area-inset-bottom,0px))}}
+
+.has-mp .main{padding-bottom:calc(270px + env(safe-area-inset-bottom,0px))}
+@media (max-width:719px){#mp.big iframe{height:232px}.has-mp .main{padding-bottom:calc(250px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -568,7 +594,7 @@ body{margin:0}
 (function(){
 'use strict';
 const $=(s,r)=>(r||document).querySelector(s);
-const COLLS=['tasks','briefs','money','events','learn'];
+const COLLS=['tasks','briefs','money','events','learn','music'];
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const HR=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
 const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -606,6 +632,8 @@ const ICON={
  arrow:'<path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/>',
  chev:'<path d="m7 10 5 5 5-5"/>',
  report:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8.5 16v-4M12 16V8.5M15.5 16v-2.5"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ music:'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
  dots:'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>',
  book:'<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v13H6.5A1.5 1.5 0 0 0 5 18.5z"/><path d="M5 18.5A1.5 1.5 0 0 0 6.5 20H19v-3"/>'
 };
@@ -618,13 +646,14 @@ const VIEWS={
   keuangan:{label:'Keuangan',icon:'money',render:renderMoney},
   jadwal:{label:'Jadwal',icon:'cal',render:renderWeek},
   belajar:{label:'Belajar',icon:'book',render:renderLearn},
-  laporan:{label:'Laporan',icon:'report',render:renderReport}
+  laporan:{label:'Laporan',icon:'report',render:renderReport},
+  pengaturan:{label:'Pengaturan',icon:'gear',render:renderSettings}
 };
 
 /* ---------- state ---------- */
 function weekStartOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 const S={view:'beranda',month:monthStr(new Date()),week:weekStartOf(new Date()),proj:'',mf:'semua',bq:'',bstatus:'semua',briefId:null,briefOpen:false,hbf:'semua',htf:'semua',lf:'semua',lc:'',jmode:'bulan',cm:monthStr(new Date()),cday:ymd(new Date())};
-const Store={mode:'memuat',data:{tasks:[],briefs:[],money:[],events:[],learn:[]},loaded:{},confirmed:{},refs:{},slow:false,error:null};
+const Store={mode:'memuat',data:{tasks:[],briefs:[],money:[],events:[],learn:[],music:[]},loaded:{},confirmed:{},refs:{},slow:false,error:null};
 let rq=0;
 const scheduleRender=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})};
 const ready=()=>Store.mode!=='memuat'&&COLLS.every(c=>Store.loaded[c]);
@@ -1454,6 +1483,68 @@ function learnHome(){
       :'<p class="empty">Belum ada topik yang sedang dipelajari.</p>')+'</section>';
 }
 
+
+/* ---------- pengaturan + musik spotify ---------- */
+const SP_TYPES={track:'Lagu',album:'Album',playlist:'Playlist',episode:'Episode',show:'Podcast',artist:'Artis'};
+function parseSpotify(t){
+  t=String(t||'').trim();let m;
+  if((m=t.match(/^spotify:(track|album|playlist|episode|show|artist):([A-Za-z0-9]{22})$/)))return {type:m[1],sid:m[2]};
+  if((m=t.match(/^https?:\/\/open\.spotify\.com\/(?:intl-[a-z]{2,3}(?:-[A-Za-z]{2,4})?\/)?(?:embed\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]{22})(?:[/?#].*)?$/i)))return {type:m[1].toLowerCase(),sid:m[2]};
+  return null;
+}
+function musicForm(m){
+  const isNew=!m;
+  openForm({
+    title:isNew?'Tambah dari Spotify':'Ubah musik',values:m?{url:m.url,title:m.title||''}:{url:'',title:''},
+    fields:[
+      {key:'url',label:'Link Spotify',required:true,placeholder:'https://open.spotify.com/track/…'},
+      {key:'title',label:'Nama (opsional)',placeholder:'Contoh: Lagu fokus kerja'}
+    ],
+    validate:x=>{
+      if(/spotify\.link\//i.test(x.url))return 'Link pendek spotify.link tidak bisa dipakai. Di Spotify pilih Bagikan, lalu Salin link lagu.';
+      return parseSpotify(x.url)?'':'Link tidak dikenali. Tempel link dari open.spotify.com (lagu, album, playlist, atau podcast).';
+    },
+    onSave:v=>{
+      const sp=parseSpotify(v.url);
+      put('music',Object.assign({},m||{id:uid(),createdAt:Date.now()},{title:v.title||'',stype:sp.type,sid:sp.sid,url:'https://open.spotify.com/'+sp.type+'/'+sp.sid}));
+    },
+    onDelete:isNew?null:()=>{if(mpNow===m.id)mpClose();del('music',m.id)}
+  });
+}
+let mpNow=null;
+function mpPlay(m){
+  if(!m||!parseSpotify(m.url))return;
+  const sp=parseSpotify(m.url),big=sp.type==='playlist'||sp.type==='album'||sp.type==='show';
+  let box=$('#mp');
+  if(!box){box=document.createElement('div');box.id='mp';box.setAttribute('role','region');box.setAttribute('aria-label','Pemutar musik');document.body.appendChild(box)}
+  box.className=big?'big':'';
+  box.innerHTML='<div class="mp-bar"><span class="mp-t">'+svg('music',16)+'<span>'+esc(m.title||SP_TYPES[sp.type]||'Spotify')+'</span></span>'
+    +'<button class="mp-b" data-act="mp-toggle" aria-label="Ciutkan atau buka pemutar" aria-expanded="true">'+svg('chev',16)+'</button>'
+    +'<button class="mp-b" data-act="mp-close" aria-label="Tutup pemutar">'+svg('x',16)+'</button></div>'
+    +'<iframe title="Pemutar Spotify" src="https://open.spotify.com/embed/'+sp.type+'/'+sp.sid+'?utm_source=generator&theme=0" width="100%" height="'+(big?352:152)+'" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+  mpNow=m.id;document.body.classList.add('has-mp');scheduleRender();
+}
+function mpClose(){const b=$('#mp');if(b)b.remove();mpNow=null;document.body.classList.remove('has-mp');scheduleRender()}
+function renderSettings(){
+  if(!ready())return loading('Pengaturan','Pengaturan');
+  const list=Store.data.music.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const email=fb.user&&fb.user.email;
+  const akun='<section class="panel"><div class="panel-head"><h2>Akun</h2></div>'
+    +(Store.mode==='cloud'?'<div class="srow"><div><b>'+esc(email||'Akun Google')+'</b><p class="s">Data tersinkron di semua perangkat Anda.</p></div><button class="btn" data-act="signout">Keluar</button></div>'
+      :fb.enabled?'<div class="srow"><div><b>Belum masuk</b><p class="s">Data hanya tersimpan di perangkat ini.</p></div><button class="btn primary" data-act="login-page">Masuk untuk sinkron</button></div>'
+      :'<div class="srow"><div><b>Mode lokal</b><p class="s">Data tersimpan di browser ini.</p></div></div>')
+    +'</section>';
+  const rows=list.length?list.map(m=>{const sp=parseSpotify(m.url),on=mpNow===m.id;
+    return '<div class="mrow'+(on?' on':'')+'"><span class="mic">'+svg('music',18)+'</span><div class="mi-t"><b>'+esc(m.title||(sp?SP_TYPES[sp.type]:'Spotify'))+'</b><p class="s">'+esc(sp?SP_TYPES[sp.type]:'Link tidak valid')+'</p></div>'
+      +'<button class="btn sm'+(on?'':' primary')+'" data-act="play-music" data-id="'+esc(m.id)+'" '+(sp?'':'disabled')+'>'+(on?'Sedang diputar':'Putar')+'</button>'
+      +'<button class="icon-btn" data-act="edit-music" data-id="'+esc(m.id)+'" aria-label="Ubah atau hapus" style="width:36px;height:36px">'+svg('arrow',16)+'</button></div>'}).join('')
+    :'<p class="empty">Belum ada musik. Tambahkan link lagu, album, atau playlist Spotify.</p>';
+  const musik='<section class="panel"><div class="panel-head"><h2>Musik Spotify</h2><button class="btn sm primary" data-act="new-music">'+svg('plus',14)+'Tambah</button></div>'
+    +'<div class="mlist">'+rows+'</div>'
+    +'<p class="s" style="margin-top:12px">Pemutar tetap berjalan saat Anda pindah halaman. Tanpa login Spotify di browser ini, lagu hanya diputar cuplikan 30 detik.</p></section>';
+  const data='<section class="panel"><div class="panel-head"><h2>Data</h2></div><div class="srow"><div><b>Cadangan dan laporan</b><p class="s">Unduh cadangan JSON atau Excel dari halaman Laporan.</p></div><button class="btn" data-act="go" data-view="laporan">Buka Laporan</button></div></section>';
+  return head('Atur ruang kerja','Pengaturan','')+'<div class="sgrid">'+akun+musik+data+'</div>';
+}
 /* ---------- contoh data ---------- */
 async function seed(){
   const t=parse(today()),d=n=>ymd(addDays(t,n)),m0=monthStr(t),dayMax=t.getDate();
@@ -1561,6 +1652,11 @@ document.addEventListener('click',e=>{
     case 'toggle-task':{const t=find('tasks');if(t)put('tasks',Object.assign({},t,{status:t.status==='done'?'todo':'done'}));break}
     case 'move-task':{const t=find('tasks');if(t){const o=['todo','doing','done'],i=o.indexOf(t.status||'todo')+(+el.dataset.dir);if(o.indexOf(t.status||'todo')>=0&&o[i])put('tasks',Object.assign({},t,{status:o[i]}))}break}
     case 'none':break;
+    case 'new-music':musicForm(null);break;
+    case 'edit-music':{const m=find('music');if(m)musicForm(m);break}
+    case 'play-music':{const m=find('music');if(m)mpPlay(m);break}
+    case 'mp-close':mpClose();break;
+    case 'mp-toggle':{const b=$('#mp');if(b){b.classList.toggle('min');document.body.classList.toggle('has-mp',!b.classList.contains('min'));const t=b.querySelector('[data-act=mp-toggle]');if(t)t.setAttribute('aria-expanded',String(!b.classList.contains('min')))}break}
     case 'more':openMore();break;
     case 'login':fbLogin();break;
     case 'use-local':try{localStorage.setItem('schedule:pakai-lokal','1')}catch(e){}location.reload();break;
