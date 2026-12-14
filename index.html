@@ -8,6 +8,7 @@
 <link rel="icon" href="favicon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0B0B0C">
+<script>try{var _t=localStorage.getItem("schedule:tema");if(_t&&/^[a-z0-9-]{1,20}$/.test(_t))document.documentElement.setAttribute("data-tema",_t)}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap">
 <style>
 /* Tata letak: rel ikon bulat di kiri, pil jadwal di atas, kartu bertakik dengan tombol panah, dok aksi cepat di kanan bawah. Satu dunia gelap dengan satu aksen oranye. */
@@ -222,7 +223,7 @@ select.sel,input.search{font:inherit;font-size:14px;padding:7px 10px;border-radi
 .sched{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--pill);color:var(--pill-ink);border-radius:30px;padding:10px 10px 10px 20px;min-width:0}
 .sched .st{font-weight:700;font-size:15px;white-space:nowrap}
 .sched .dchip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(20,20,20,.25);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap}
-.sched .go{margin-left:auto;order:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(20,20,20,.25);background:#fff;color:var(--pill-ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.sched .go{margin-left:auto;order:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(20,20,20,.25);background:#fff;color:#141414;display:grid;place-items:center;cursor:pointer;padding:0}
 .sched .go:hover{background:var(--accent)}
 .track{order:4;flex:1 1 100%;position:relative;height:44px;border-radius:22px;background:var(--pill-track);overflow:hidden;min-width:0}
 @media (min-width:900px){.track{order:2;flex:1 1 0}.sched .go{margin-left:0}}
@@ -235,7 +236,7 @@ select.sel,input.search{font:inherit;font-size:14px;padding:7px 10px;border-radi
 
 .hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px;margin:6px 0 26px}
 .hero-l{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;min-width:0}
-.btn.white{background:var(--ink);color:#111;border-color:transparent}
+.btn.white{background:var(--ink);color:var(--bg);border-color:transparent}
 .btn.white:hover{background:#fff}
 .stats{display:flex;flex-wrap:wrap;gap:12px 30px}
 .stat{display:flex;align-items:flex-start;gap:8px}
@@ -254,7 +255,7 @@ select.sel,input.search{font:inherit;font-size:14px;padding:7px 10px;border-radi
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .chip:hover{background:var(--surface2)}
-.chip[aria-pressed="true"]{background:var(--ink);color:#111;border-color:transparent}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:transparent}
 .nav-btns{display:inline-flex;gap:6px}
 .nav-btns .rnd{width:36px;height:36px;background:transparent}
 .scroller{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;min-width:0;scrollbar-width:thin}
@@ -294,7 +295,7 @@ select.sel,input.search{font:inherit;font-size:14px;padding:7px 10px;border-radi
 .btn,.btn.sm,.seg,select.sel,input.search{border-radius:999px}
 .icon-btn{border-radius:50%}
 .btn{padding-inline:16px}
-.seg button[aria-pressed="true"]{background:var(--ink);color:#111}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .sheet .fld input,.sheet .fld select,.sheet .fld textarea,.ed-meta input,.ed-meta select{background:var(--surface2)}
 .sheet{background:var(--surface)}
 
@@ -342,7 +343,7 @@ body{margin:0}
   .rb:hover{transform:translateY(-2px) scale(1.08)}
   .rail .rb:hover{transform:translateX(3px) scale(1.08)}
   .sched .go:hover{transform:rotate(45deg);background:var(--accent)}
-  .stat-pill:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+  .stat-pill:hover{background:color-mix(in srgb,var(--ink) 10%,transparent);transform:translateY(-1px)}
   .task:hover{transform:translateY(-3px);box-shadow:0 12px 24px -12px rgba(0,0,0,.7)}
   .b-item:hover{transform:translateX(4px)}
   .slot:hover{transform:translateX(3px);filter:brightness(1.2)}
@@ -569,6 +570,20 @@ body{margin:0}
 
 .has-mp .main{padding-bottom:calc(270px + env(safe-area-inset-bottom,0px))}
 @media (max-width:719px){#mp.big iframe{height:232px}.has-mp .main{padding-bottom:calc(250px + env(safe-area-inset-bottom,0px))}}
+:root[data-tema="biru"]{--bg:#0A0D14;--surface:#121826;--surface2:#1B2335;--line:#28324A;--card:#151C2C;--ink:#EAF0FF;--muted:#8C98B3;--accent:#6AA8FF;--on-accent:#06101F;--accent-soft:#14263F;--pill:#EAF0FF;--pill-ink:#0E1422;--pill-track:#D5DDF0}
+:root[data-tema="hutan"]{--bg:#090D0A;--surface:#121A14;--surface2:#1B261E;--line:#2A3A2F;--card:#151F18;--ink:#EEF4EE;--muted:#8FA195;--accent:#B5D94A;--on-accent:#10150A;--accent-soft:#25300F;--pill:#EEF4EE;--pill-ink:#101510;--pill-track:#D9E3D9}
+:root[data-tema="senja"]{--bg:#0E0A10;--surface:#1A1320;--surface2:#261C2E;--line:#3A2B45;--card:#1E1626;--ink:#F6EEF8;--muted:#A394AB;--accent:#FF7EB8;--on-accent:#1F0A14;--accent-soft:#3E1A2E;--pill:#F6EEF8;--pill-ink:#1A1020;--pill-track:#E6D9EA}
+:root[data-tema="mint"]{--bg:#07100F;--surface:#0F1B1A;--surface2:#172726;--line:#223836;--card:#122120;--ink:#E8F5F3;--muted:#86A3A0;--accent:#3DD6C6;--on-accent:#04181B;--accent-soft:#0F2F33;--pill:#E8F5F3;--pill-ink:#0B1514;--pill-track:#D2E6E3}
+:root[data-tema="terang"]{color-scheme:light;--bg:#F6F4EF;--surface:#FFFFFF;--surface2:#EFECE5;--line:#E0DCD2;--card:#FFFFFF;--ink:#1B1A17;--muted:#6F6B63;--accent:#E8800C;--on-accent:#FFFFFF;--accent-soft:#FDEBD3;--pill:#1B1A17;--pill-ink:#F6F4EF;--pill-track:#3A3731;--good:#1E9E62;--good-soft:#D8F2E4;--warn:#B77A00;--warn-soft:#FBEBC6;--bad:#D9402F;--bad-soft:#FBDAD5;--scrim:rgba(20,20,20,.45)}
+.tema-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.tema{display:flex;flex-direction:column;gap:10px;padding:10px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface2);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tema[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.tema:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tema .sw{display:flex;align-items:flex-end;gap:5px;height:46px;padding:7px;border-radius:10px;border:1px solid rgba(128,128,128,.28)}
+.tema .sw i{flex:1;border-radius:5px}
+.tema .sw i:nth-child(1){height:100%}.tema .sw i:nth-child(2){height:62%}.tema .sw i:nth-child(3){height:38%}
+.tema b{font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tema b svg{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1484,6 +1499,28 @@ function learnHome(){
 }
 
 
+
+/* ---------- tema ---------- */
+/* Menambah tema baru: (1) tambah satu baris di TEMA di bawah, (2) tambah satu blok :root[data-tema="id"]{...} di CSS dengan token yang sama seperti tema lain. */
+const TEMA=[
+  {id:'',nama:'Oranye',bg:'#0B0B0C',surface:'#222225',accent:'#FFA03A'},
+  {id:'biru',nama:'Biru malam',bg:'#0A0D14',surface:'#1B2335',accent:'#6AA8FF'},
+  {id:'hutan',nama:'Hutan',bg:'#090D0A',surface:'#1B261E',accent:'#B5D94A'},
+  {id:'senja',nama:'Senja',bg:'#0E0A10',surface:'#261C2E',accent:'#FF7EB8'},
+  {id:'mint',nama:'Mint',bg:'#07100F',surface:'#172726',accent:'#3DD6C6'},
+  {id:'terang',nama:'Terang',bg:'#F6F4EF',surface:'#EFECE5',accent:'#E8800C'}
+];
+function temaNow(){const t=document.documentElement.getAttribute('data-tema')||'';return TEMA.some(x=>x.id===t)?t:''}
+function applyTema(id){
+  const t=TEMA.find(x=>x.id===id)||TEMA[0];
+  if(t.id)document.documentElement.setAttribute('data-tema',t.id);else document.documentElement.removeAttribute('data-tema');
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t.bg);
+}
+function setTema(id){
+  applyTema(id);
+  try{if(id&&TEMA.some(x=>x.id===id))localStorage.setItem('schedule:tema',id);else localStorage.removeItem('schedule:tema')}catch(e){}
+}
+(function(){let t='';try{t=localStorage.getItem('schedule:tema')||''}catch(e){}applyTema(TEMA.some(x=>x.id===t)?t:'')})();
 /* ---------- pengaturan + musik spotify ---------- */
 const SP_TYPES={track:'Lagu',album:'Album',playlist:'Playlist',episode:'Episode',show:'Podcast',artist:'Artis'};
 function parseSpotify(t){
@@ -1542,8 +1579,12 @@ function renderSettings(){
   const musik='<section class="panel"><div class="panel-head"><h2>Musik Spotify</h2><button class="btn sm primary" data-act="new-music">'+svg('plus',14)+'Tambah</button></div>'
     +'<div class="mlist">'+rows+'</div>'
     +'<p class="s" style="margin-top:12px">Pemutar tetap berjalan saat Anda pindah halaman. Tanpa login Spotify di browser ini, lagu hanya diputar cuplikan 30 detik.</p></section>';
+  const cur=temaNow();
+  const tema='<section class="panel"><div class="panel-head"><h2>Tema</h2></div><div class="tema-grid" role="group" aria-label="Pilih tema">'
+    +TEMA.map(t=>'<button class="tema" data-act="set-tema" data-id="'+t.id+'" aria-pressed="'+(t.id===cur)+'"><span class="sw" style="background:'+t.bg+'"><i style="background:'+t.surface+'"></i><i style="background:'+t.accent+'"></i><i style="background:'+t.surface+'"></i></span><b>'+esc(t.nama)+(t.id===cur?svg('check',16):'')+'</b></button>').join('')
+    +'</div><p class="s" style="margin-top:12px">Tema tersimpan di perangkat ini, jadi HP dan laptop boleh berbeda.</p></section>';
   const data='<section class="panel"><div class="panel-head"><h2>Data</h2></div><div class="srow"><div><b>Cadangan dan laporan</b><p class="s">Unduh cadangan JSON atau Excel dari halaman Laporan.</p></div><button class="btn" data-act="go" data-view="laporan">Buka Laporan</button></div></section>';
-  return head('Atur ruang kerja','Pengaturan','')+'<div class="sgrid">'+akun+musik+data+'</div>';
+  return head('Atur ruang kerja','Pengaturan','')+'<div class="sgrid">'+akun+tema+musik+data+'</div>';
 }
 /* ---------- contoh data ---------- */
 async function seed(){
@@ -1652,6 +1693,7 @@ document.addEventListener('click',e=>{
     case 'toggle-task':{const t=find('tasks');if(t)put('tasks',Object.assign({},t,{status:t.status==='done'?'todo':'done'}));break}
     case 'move-task':{const t=find('tasks');if(t){const o=['todo','doing','done'],i=o.indexOf(t.status||'todo')+(+el.dataset.dir);if(o.indexOf(t.status||'todo')>=0&&o[i])put('tasks',Object.assign({},t,{status:o[i]}))}break}
     case 'none':break;
+    case 'set-tema':setTema(el.dataset.id);render();break;
     case 'new-music':musicForm(null);break;
     case 'edit-music':{const m=find('music');if(m)musicForm(m);break}
     case 'play-music':{const m=find('music');if(m)mpPlay(m);break}
